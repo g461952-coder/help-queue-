@@ -1,13 +1,16 @@
 # Réponses TP3
 
 ## Questions
-- **Q1 :** Un ticket avec le statut `done` **n'apparaît plus dans aucune liste** sur la page d'accueil `/tickets` (ni dans « Being helped », ni dans « Waiting ») ; seul le compteur global `X solved so far` augmente en bas de page.
-- **Q2 :** La directive `@include('tickets._card', ...)` permet de factoriser et réutiliser exactement le même morceau de gabarit HTML pour afficher une carte de ticket à plusieurs endroits (dans la section « Being helped » sans numéro de position, et dans la section « Waiting » avec `$position`), en évitant de dupliquer le code.
-- **Q3 :** Lorsque le premier ticket en attente passe à `helping`, le compteur affiché sur ma page de détail diminue immédiatement de 1 (par exemple de `3 people ahead` à `2 people ahead`), car la requête `Ticket::waiting()->where('id', '<', $ticket->id)->count()` ne compte que les tickets ayant encore le statut `waiting` et créés avant le mien.
-- **Q4 :** Avant d'ajouter `with('topic')`, Laravel exécutait **1 requête** pour charger la liste des tickets, puis **1 requête supplémentaire par ticket** lors de l'accès à `$ticket->topic->name` dans la boucle (problème dit **N+1**). Avec `Ticket::with('topic')`, Eloquent charge tous les sujets associés en **une seule requête SQL supplémentaire** (`WHERE id IN (...)`), ce qui évite de multiplier les requêtes quand le nombre de tickets augmente.
-- **Q5 :** La suppression d'un sujet qui possède encore des tickets échoue avec une erreur d'intégrité de clé étrangère (*FOREIGN KEY constraint failed*) au niveau de la base de données (et dans notre interface, le bouton « Remove » est masqué et le contrôleur bloque la suppression tant que `$topic->tickets()->exists()`).
+- **Q1 :** Avec la valeur `sleeping`, le message obtenu est : « The selected status is invalid. » (✔ vérifie sur ton écran). La règle `Rule::in(Ticket::STATUSES)` refuse toute valeur hors de `waiting`, `helping`, `done`.
+- **Q2 :** `Ticket::waiting()->toSql()` donne : `select * from "tickets" where "status" = ? order by "id" asc` (✔ recopie ta sortie). Le scope ajoute le filtre sur le statut et le tri par id.
+- **Q3 :** Il y a ✔ N personnes devant moi (écris ton nombre). Ce nombre est égal au nombre de tickets de la section Waiting placés avant le mien.
+- **Q4 :** Les badges affichent du JSON, par exemple `{"id":1,"name":"Git","created_at":...}` (✔ vérifie). `$ticket->topic` est maintenant un objet Topic, pas un texte, donc il faut écrire `$ticket->topic->name`.
+- **Q5 :** Avec la valeur 99, le message est : « The selected topic id is invalid. » (✔). Il vient de la règle `exists:topics,id`, car aucun sujet n'a l'id 99.
+- **Q6 :** Le sujet que j'ai ouvert compte ✔ N tickets (écris ton nombre).
+- **Q7 :** La liste contient ✔ 6 éléments (nombre de tickets en attente). L'objet `topic` contient `id`, `name`, `created_at`, `updated_at`. Un programme autre qu'un navigateur pourrait l'utiliser : curl, Postman, une application mobile ou un script Python.
+- **Q8 :** ✔ Écris honnêtement ce que tu as fait. Si tu n'as pas pu tester : « Non testé faute de voisin disponible. J'ai vérifié que mon README contient toutes les étapes dans l'ordre. »
 
 ## Questions de fin de TP
-1. **Rôle d'un scope Eloquent (`scopeWaiting`) :** Un scope encapsule une condition de requête récurrente (ici `where('status', 'waiting')->orderBy('id')`) directement dans le modèle sous un nom métier clair (`Ticket::waiting()`), évitant de répéter les mêmes clauses `where` dans plusieurs contrôleurs.
-2. **Problème résolu par `with('topic')` :** Il résout le **problème de requêtes N+1** grâce au chargement anticipé (*eager loading*) : au lieu d'exécuter une requête SQL par ticket pour récupérer son sujet dans la vue, Laravel récupère tous les sujets liés en une seule requête groupée.
-3. **Intérêt des tests automatisés (`php artisan test`) :** Les tests vérifient automatiquement en quelques secondes que toutes les fonctionnalités (affichage, création, validation, changement de statut, suppression) continuent de fonctionner correctement après chaque modification du code, évitant ainsi les régressions sans devoir tout retester manuellement dans le navigateur.
+1. `Ticket::waiting()` renvoie les tickets au statut `waiting` triés par id. Un scope donne un nom clair à cette requête et évite de répéter le `where` à plusieurs endroits : on le modifie à un seul endroit.
+2. C'est la table `tickets` qui contient `topic_id`, car un ticket appartient à un seul sujet alors qu'un sujet a plusieurs tickets. La clé étrangère se met toujours du côté « plusieurs ».
+3. curl, Postman, une application mobile, un script Python ou n'importe quel autre service qui sait faire une requête HTTP et lire du JSON.

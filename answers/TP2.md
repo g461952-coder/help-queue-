@@ -1,46 +1,30 @@
 # Réponses TP2
 
-## Exercice 7 : Liste des routes (\php artisan route:list --path=tickets\)
+## Exercice 7 : routes (`php artisan route:list --path=tickets`)
 
-### Avant \Route::resource\
-\\\	ext
+Avant `Route::resource` (cinq routes écrites à la main) :
 
-  GET|HEAD   tickets .................................................................................................. tickets.index ÔÇ║ TicketController@index
-  POST       tickets .................................................................................................. tickets.store ÔÇ║ TicketController@store
-  GET|HEAD   tickets/create ......................................................................................... tickets.create ÔÇ║ TicketController@create
-  GET|HEAD   tickets/{ticket} ........................................................................................... tickets.show ÔÇ║ TicketController@show
-  DELETE     tickets/{ticket} ..................................................................................... tickets.destroy ÔÇ║ TicketController@destroy
+```text
+GET|HEAD  tickets ............ tickets.index   › TicketController@index
+POST      tickets ............ tickets.store   › TicketController@store
+GET|HEAD  tickets/create ..... tickets.create  › TicketController@create
+GET|HEAD  tickets/{ticket} ... tickets.show    › TicketController@show
+DELETE    tickets/{ticket} ... tickets.destroy › TicketController@destroy
+```
 
-                                                                                                                                            Showing [5] routes
-
-\\\
-
-### Après \Route::resource\
-\\\	ext
-
-  GET|HEAD   tickets .................................................................................................. tickets.index ÔÇ║ TicketController@index
-  POST       tickets .................................................................................................. tickets.store ÔÇ║ TicketController@store
-  GET|HEAD   tickets/create ......................................................................................... tickets.create ÔÇ║ TicketController@create
-  GET|HEAD   tickets/{ticket} ........................................................................................... tickets.show ÔÇ║ TicketController@show
-  DELETE     tickets/{ticket} ..................................................................................... tickets.destroy ÔÇ║ TicketController@destroy
-
-                                                                                                                                            Showing [5] routes
-
-\\\
+Après `Route::resource(...)->only([...])` : même liste de cinq routes.
 
 ## Questions
-- **Q1 :** Non, les noms et contenus des tickets ne sont pas les mêmes. La factory utilise \ake()\, qui génère des données aléatoires différentes à chaque exécution de \php artisan migrate:fresh --seed\.
-- **Q2 :** On obtient une erreur **404 Not Found**. C'est la liaison automatique de modèle (*Route Model Binding*) de Laravel dans la signature \show(Ticket $ticket)\ qui recherche automatiquement l'enregistrement correspondant en base et renvoie une 404 s'il n'existe pas.
-- **Q3 :** On obtient une erreur **404 Not Found**. Comme Laravel évalue les routes de haut en bas, \/tickets/{ticket}\ (placé avant \/tickets/create\) a intercepté l'URL en considérant \"create"\ comme l'identifiant d'un ticket inexistant.
-- **Q4 :** Sans \@csrf\, Laravel renvoie l'erreur **419 Page Expired**. Ce jeton protège l'application contre les attaques **CSRF** (*Cross-Site Request Forgery*), empêchant un site externe malveillant d'envoyer des requêtes POST à la place d'un utilisateur connecté.
-- **Q5 :** Lors du deuxième essai (nom rempli, sujet vide), **le nom saisi reste conservé dans le champ**. C'est l'attribut \alue="{{ old('name') }}"\ dans la vue \create.blade.php\ qui récupère l'ancienne valeur flashée en session par Laravel après l'échec de la validation.
-- **Q6 :** Il faut toujours valider côté serveur car un utilisateur peut facilement contourner les restrictions du navigateur (via les outils de développement, \curl\, ou Postman) pour envoyer des valeurs non autorisées comme \Cooking\. La validation côté serveur (\Rule::in(Ticket::TOPICS)\) est la seule barrière fiable pour garantir l'intégrité des données.
-- **Q7 :** Le formulaire de suppression contient **deux champs cachés** (\	ype="hidden"\) :
-  1. \_token\ (généré par \@csrf\) : contient le jeton de sécurité anti-CSRF vérifié par Laravel.
-  2. \_method\ avec la valeur \DELETE\ (généré par \@method('DELETE')\) : permet de simuler une requête HTTP \DELETE\, car les formulaires HTML ne supportent nativement que \GET\ et \POST\.
-- **Q8 :** Les deux tableaux de routes sont quasi identiques (mêmes URI, méthodes HTTP, noms \	ickets.*\ et actions du contrôleur, avec \only(['index', 'create', 'store', 'show', 'destroy'])\ qui exclut \edit\ et \update\). \Route::resource\ fonctionne sans aucune modification du contrôleur car nos méthodes (\index\, \create\, \store\, \show\, \destroy\) et le paramètre \{ticket}\ respectent exactement les conventions RESTful standard de Laravel.
+- **Q1 :** Non, les noms sont différents. La factory utilise `fake()`, qui génère des données aléatoires à chaque exécution de `migrate:fresh --seed`.
+- **Q2 :** On obtient une erreur 404. C'est la liaison automatique de modèle (route model binding) dans `show(Ticket $ticket)` qui cherche le ticket en base et renvoie une 404 s'il n'existe pas.
+- **Q3 :** On obtient une 404. Laravel lit les routes de haut en bas : `/tickets/{ticket}` capturait `create` comme identifiant d'un ticket.
+- **Q4 :** Sans `@csrf`, l'erreur est 419 Page Expired. Le jeton protège contre les attaques CSRF : un site externe ne peut pas envoyer de formulaire POST à la place de l'utilisateur.
+- **Q5 :** Le nom tapé reste dans le champ grâce à `value="{{ old('name') }}"` dans `create.blade.php`.
+- **Q6 :** L'utilisateur peut modifier le HTML (outils de développement, curl, Postman). Seule la validation serveur (`Rule::in`) garantit des données correctes.
+- **Q7 :** Deux champs cachés : `_token` (jeton CSRF, généré par `@csrf`) et `_method` avec la valeur `DELETE` (généré par `@method('DELETE')`, car un formulaire HTML ne sait envoyer que GET ou POST).
+- **Q8 :** Les URI, méthodes, noms et actions sont les mêmes, avec seulement les cinq routes autorisées par `only()`. `Route::resource` marche sans autre modification parce que nos méthodes (`index`, `create`, `store`, `show`, `destroy`) et le paramètre `{ticket}` suivent les conventions de Laravel.
 
 ## Questions de fin de TP
-1. **Pourquoi \/tickets/create\ répondait-il 404 avant le déplacement de sa route ?** Parce que Laravel lit les routes séquentiellement de haut en bas : la route dynamique \/tickets/{ticket}\ placée au-dessus capturait \create\ comme valeur du paramètre \{ticket}\, cherchait un ticket avec l'ID \"create"\ en base et renvoyait une erreur 404.
-2. **Contre quoi \@csrf\ protège-t-il, et quelle erreur obtient-on sans lui ?** \@csrf\ protège contre les attaques **CSRF** (*Cross-Site Request Forgery*), où un site tiers force le navigateur d'un utilisateur authentifié à soumettre un formulaire à son insu. Sans ce jeton, Laravel bloque la requête avec une erreur **419 Page Expired**.
-3. **Pourquoi la validation doit-elle se faire sur le serveur, même si le formulaire limite déjà les choix ?** Parce que les contrôles HTML côté client (attribut \equired\, listes \<select>\, longueurs max) peuvent être modifiés ou contournés très facilement par l'utilisateur (via l'inspecteur du navigateur ou une requête HTTP directe). La validation côté serveur est indispensable pour garantir la sécurité et la cohérence de la base de données.
+1. `/tickets/{ticket}` était placée avant `/tickets/create` et capturait `create` comme identifiant. Aucun ticket n'a cet id, d'où la 404.
+2. `@csrf` protège contre les attaques CSRF. Sans lui, Laravel répond 419 Page Expired.
+3. Le formulaire peut être contourné (outils de développement, requête directe). La validation serveur est la seule garantie fiable.

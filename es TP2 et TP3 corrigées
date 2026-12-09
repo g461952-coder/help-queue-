@@ -1,0 +1,31 @@
+[33ma2b6b69[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m TP3-CP6: badge lien vers la page du sujet
+[33md2b4f1c[m TP3-CP8: README
+[33m2d77ca7[m TP3-CP7: file en JSON
+[33m26d1c74[m TP3-CP6: pages des sujets
+[33m5ac421d[m TP3-CP8: réponses
+[33m43529a8[m TP3-CP7: gestion des sujets
+[33m3696f36[m TP3-CP6: tests
+[33mc2545fb[m TP3-CP5: chargement anticipé et filtre
+[33mb0d38be[m TP3-CP4: table des sujets
+[33m1459848[m TP3-CP3: position dans la file
+[33md11eae1[m TP3-CP2: scopes
+[33me13707e[m TP3-CP1: statuts
+[33mc6a4764[m TP2-CP8: tests manuels
+[33mf16f1b7[m TP2-CP7: route resource
+[33mb90b920[m TP2-CP6: suppression
+[33mdb37f24[m TP2-CP5: validation
+[33mc692826[m TP2-CP4: enregistrement du formulaire
+[33mebc9f4c[m TP2-CP3: formulaire de création
+[33m2442216[m TP2-CP2: page de détail
+[33m0ec3cca[m TP2-CP1: factory et seeder
+[33mfba60ee[m TP1: réponses
+[33m372d105[m TP1-CP8: tickets depuis la base
+[33m30dec52[m TP1-CP7: modèle et fillable
+[33m92b576b[m TP1-CP6: migration des tickets
+[33m9d00d98[m Fix UTF-8 BOM encoding
+[33mb6a9957[m TP1-CP5: layout et contrôleur
+[33m1cc983d[m TP1-CP4: première vue Blade (fix path)
+[33m49952bc[m TP1-CP4: première vue Blade
+[33m395a2f7[m TP1-CP3: route avec un paramètre
+[33m6722af4[m TP1-CP2: première route
+[33m0b4b4ad[m TP1-CP1: nouvelle application Laravel
