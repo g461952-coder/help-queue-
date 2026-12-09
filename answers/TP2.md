@@ -1,0 +1,9 @@
+# Réponses TP2
+
+## Questions (Exercices 1 à 5)
+- **Q1 :** Non, les noms et contenus des tickets ne sont pas les mêmes. La factory utilise `fake()`, qui génère des données aléatoires différentes à chaque exécution de `php artisan migrate:fresh --seed`.
+- **Q2 :** On obtient une erreur **404 Not Found**. C'est la liaison automatique de modèle (*Route Model Binding*) de Laravel dans la signature `show(Ticket $ticket)` qui recherche automatiquement l'enregistrement correspondant en base et renvoie une 404 s'il n'existe pas.
+- **Q3 :** On obtient une erreur **404 Not Found**. Comme Laravel évalue les routes de haut en bas, `/tickets/{ticket}` (placé avant `/tickets/create`) a intercepté l'URL en considérant `"create"` comme l'identifiant d'un ticket inexistant.
+- **Q4 :** Sans `@csrf`, Laravel renvoie l'erreur **419 Page Expired**. Ce jeton protège l'application contre les attaques **CSRF** (*Cross-Site Request Forgery*), empêchant un site externe malveillant d'envoyer des requêtes POST à la place d'un utilisateur connecté.
+- **Q5 :** Lors du deuxième essai (nom rempli, sujet vide), **le nom saisi reste conservé dans le champ**. C'est l'attribut `value="{{ old('name') }}"` dans la vue `create.blade.php` qui récupère l'ancienne valeur flashée en session par Laravel après l'échec de la validation.
+- **Q6 :** Il faut toujours valider côté serveur car un utilisateur peut facilement contourner les restrictions du navigateur (via les outils de développement, `curl`, ou Postman) pour envoyer des valeurs non autorisées comme `Cooking`. La validation côté serveur (`Rule::in(Ticket::TOPICS)`) est la seule barrière fiable pour garantir l'intégrité des données.
