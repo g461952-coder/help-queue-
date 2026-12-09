@@ -35,4 +35,12 @@ class TopicController extends Controller
 
         return redirect()->route('topics.index')->with('message', 'Topic removed.');
     }
+
+    public function show(Topic $topic)
+    {
+        return view('topics.show', [
+            'topic' => $topic,
+            'tickets' => $topic->tickets()->orderBy('id')->get(),
+        ]);
+    }
 }
