@@ -1,0 +1,13 @@
+# Réponses TP3
+
+## Questions
+- **Q1 :** Un ticket avec le statut `done` **n'apparaît plus dans aucune liste** sur la page d'accueil `/tickets` (ni dans « Being helped », ni dans « Waiting ») ; seul le compteur global `X solved so far` augmente en bas de page.
+- **Q2 :** La directive `@include('tickets._card', ...)` permet de factoriser et réutiliser exactement le même morceau de gabarit HTML pour afficher une carte de ticket à plusieurs endroits (dans la section « Being helped » sans numéro de position, et dans la section « Waiting » avec `$position`), en évitant de dupliquer le code.
+- **Q3 :** Lorsque le premier ticket en attente passe à `helping`, le compteur affiché sur ma page de détail diminue immédiatement de 1 (par exemple de `3 people ahead` à `2 people ahead`), car la requête `Ticket::waiting()->where('id', '<', $ticket->id)->count()` ne compte que les tickets ayant encore le statut `waiting` et créés avant le mien.
+- **Q4 :** Avant d'ajouter `with('topic')`, Laravel exécutait **1 requête** pour charger la liste des tickets, puis **1 requête supplémentaire par ticket** lors de l'accès à `$ticket->topic->name` dans la boucle (problème dit **N+1**). Avec `Ticket::with('topic')`, Eloquent charge tous les sujets associés en **une seule requête SQL supplémentaire** (`WHERE id IN (...)`), ce qui évite de multiplier les requêtes quand le nombre de tickets augmente.
+- **Q5 :** La suppression d'un sujet qui possède encore des tickets échoue avec une erreur d'intégrité de clé étrangère (*FOREIGN KEY constraint failed*) au niveau de la base de données (et dans notre interface, le bouton « Remove » est masqué et le contrôleur bloque la suppression tant que `$topic->tickets()->exists()`).
+
+## Questions de fin de TP
+1. **Rôle d'un scope Eloquent (`scopeWaiting`) :** Un scope encapsule une condition de requête récurrente (ici `where('status', 'waiting')->orderBy('id')`) directement dans le modèle sous un nom métier clair (`Ticket::waiting()`), évitant de répéter les mêmes clauses `where` dans plusieurs contrôleurs.
+2. **Problème résolu par `with('topic')` :** Il résout le **problème de requêtes N+1** grâce au chargement anticipé (*eager loading*) : au lieu d'exécuter une requête SQL par ticket pour récupérer son sujet dans la vue, Laravel récupère tous les sujets liés en une seule requête groupée.
+3. **Intérêt des tests automatisés (`php artisan test`) :** Les tests vérifient automatiquement en quelques secondes que toutes les fonctionnalités (affichage, création, validation, changement de statut, suppression) continuent de fonctionner correctement après chaque modification du code, évitant ainsi les régressions sans devoir tout retester manuellement dans le navigateur.
