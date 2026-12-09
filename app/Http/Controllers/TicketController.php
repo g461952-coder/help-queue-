@@ -3,30 +3,41 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ticket;
+use App\Models\Topic;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class TicketController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $topicId = $request->integer('topic');
+
+        $waiting = Ticket::with('topic')->waiting()
+            ->when($topicId, fn ($q) => $q->where('topic_id', $topicId))
+            ->get();
+
         return view('tickets.index', [
-            'helping' => Ticket::helping()->get(),
-            'waiting' => Ticket::waiting()->get(),
+            'helping' => Ticket::with('topic')->helping()->get(),
+            'waiting' => $waiting,
             'doneCount' => Ticket::where('status', 'done')->count(),
+            'topics' => Topic::orderBy('name')->get(),
+            'activeTopic' => $topicId,
         ]);
     }
 
     public function create()
     {
-        return view('tickets.create', ['topics' => Ticket::TOPICS]);
+        return view('tickets.create', [
+            'topics' => Topic::orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:50'],
-            'topic' => ['required', Rule::in(Ticket::TOPICS)],
+            'topic_id' => ['required', 'exists:topics,id'],
             'description' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -37,6 +48,7 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket)
     {
+        $ticket->load('topic');
         $ahead = Ticket::waiting()->where('id', '<', $ticket->id)->count();
 
         return view('tickets.show', ['ticket' => $ticket, 'ahead' => $ahead]);
